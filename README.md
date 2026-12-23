@@ -14,16 +14,6 @@ npm run build   # checagem de tipos + build em dist/
 
 ## CI e deploy
 
-O workflow `.github/workflows/deploy.yml` roda o build em pull requests e pushes na `main`. Em pushes na `main`, se o build passar, publica em produção na Vercel.
+O workflow `.github/workflows/deploy.yml` roda a checagem de tipos e o build em pull requests e pushes na `main`.
 
-Configure os secrets em **Settings → Secrets and variables → Actions** no GitHub:
-
-| Secret | Onde obter |
-| --- | --- |
-| `VERCEL_TOKEN` | Vercel → Account Settings → Tokens |
-| `VERCEL_ORG_ID` | campo `orgId` de `.vercel/project.json` |
-| `VERCEL_PROJECT_ID` | campo `projectId` de `.vercel/project.json` |
-
-O arquivo `.vercel/project.json` é gerado ao rodar `npx vercel link` na raiz do projeto (não é versionado).
-
-Se o repositório também estiver conectado pela integração Git da Vercel, desative os deploys automáticos dela para não publicar duas vezes.
+O deploy é feito pela integração Git da Vercel: com o repositório importado lá, cada push na `main` publica em produção. Não é preciso configurar secrets no GitHub.
