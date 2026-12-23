@@ -50,7 +50,7 @@ export function Home() {
           {(['quick', 'classic'] as const).map((id) => (
             <label
               key={id}
-              className="cursor-pointer rounded-lg border-2 border-line bg-panel p-3 has-checked:border-brass has-checked:bg-raised has-focus-visible:outline-3 has-focus-visible:outline-brass"
+              className="cursor-pointer rounded-xl border-2 border-line bg-panel p-3 has-checked:border-accent has-focus-visible:outline-3 has-focus-visible:outline-accent"
             >
               <input
                 type="radio"
@@ -80,7 +80,7 @@ export function Home() {
             disabled
             aria-label="Código da sala"
             placeholder="Código"
-            className="min-h-12 w-full min-w-0 flex-1 rounded-lg border border-line bg-panel px-4 font-display text-xl tracking-wider opacity-50"
+            className="min-h-12 w-full min-w-0 flex-1 rounded-xl border border-line bg-panel px-4 font-display text-xl tracking-wider opacity-50"
           />
           <button type="button" className="btn btn-secondary" disabled>Entrar</button>
         </div>

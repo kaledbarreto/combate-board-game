@@ -1,26 +1,28 @@
 @import 'tailwindcss';
 
 @theme {
-  --font-sans: 'Barlow', system-ui, sans-serif;
-  --font-display: 'Barlow Condensed', 'Barlow', system-ui, sans-serif;
+  --font-sans: 'Outfit Variable', system-ui, sans-serif;
+  --font-display: var(--font-sans);
 
-  --color-ground: #20271f;
-  --color-panel: #2c352a;
-  --color-raised: #3a4537;
-  --color-line: #4d5a49;
-  --color-ink: #f1f0e4;
-  --color-muted: #b7bfad;
-  --color-brass: #e9b949;
-  --color-brass-ink: #2a2008;
-  --color-blue-team: #8dbcf5;
-  --color-red-team: #ff9d8f;
+  --color-ground: #eef1f4;
+  --color-panel: #ffffff;
+  --color-raised: #dfe5eb;
+  --color-line: #c9d2db;
+  --color-ink: #18212f;
+  --color-muted: #566273;
+  --color-accent: #18212f;
+  --color-accent-ink: #ffffff;
+  --color-blue-team: #2b5ce0;
+  --color-blue-deep: #1b3fa6;
+  --color-red-team: #d93d42;
+  --color-red-deep: #a3262d;
 }
 
 @layer base {
   html {
     background: var(--color-ground);
     color: var(--color-ink);
-    color-scheme: dark;
+    color-scheme: light;
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -30,17 +32,17 @@
   }
 
   :focus-visible {
-    outline: 3px solid var(--color-brass);
+    outline: 3px solid var(--color-accent);
     outline-offset: 2px;
   }
 }
 
 @layer components {
   .btn {
-    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-lg px-4 text-base font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-4 text-base font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-primary {
-    @apply bg-brass text-brass-ink hover:bg-[#f3ca66];
+    @apply bg-accent text-accent-ink hover:bg-[#2c394d];
   }
   .btn-secondary {
     @apply bg-raised text-ink hover:bg-line;
@@ -64,111 +66,165 @@
     position: absolute;
     inset: 0;
     display: grid;
-    overflow: hidden;
-    border-radius: 6px;
-    background: #7f7c58;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 0 0 3px #fff, 0 10px 30px rgb(24 33 47 / 0.1);
   }
+  /* A casa ocupa toda a área de toque; o azulejo visível é um pouco menor. */
   .cell {
     position: relative;
-    background: #b9b588;
   }
-  .cell-alt {
-    background: #aca87b;
+  .cell::before {
+    content: '';
+    position: absolute;
+    inset: 3.5%;
+    border-radius: 16%;
+    background: #e3e8ed;
+    transition: background-color 0.2s;
   }
-  .cell-lake {
-    background: #3d7480;
-    background-image: repeating-radial-gradient(ellipse at 50% 140%, transparent 0 14%, rgb(255 255 255 / 0.12) 15% 18%);
-  }
-  .cell-trail {
-    box-shadow: inset 0 0 0 100px rgb(255 224 130 / 0.42);
+  .cell-trail::before {
+    background: #f7e2a0;
   }
   .cell:focus-visible {
-    z-index: 1;
-    outline-color: #20271f;
     outline-offset: -3px;
+    border-radius: 16%;
+  }
+  .lake {
+    position: absolute;
+    padding: 0.35%;
+  }
+  .lake svg {
+    width: 100%;
+    height: 100%;
+    border-radius: 14px;
+    background: #b5dbe6;
+    color: #8cc3d3;
   }
 
-  /* Peça: placa chanfrada, com espessura embaixo e sombra no tabuleiro. */
+  /* Peça: placa lisa com uma borda fina embaixo e um único elemento central. */
   .token {
+    --team: var(--color-blue-team);
+    --deep: var(--color-blue-deep);
     container-type: size;
     position: relative;
     width: 100%;
     height: 100%;
     perspective: 400px;
   }
+  .token-red {
+    --team: var(--color-red-team);
+    --deep: var(--color-red-deep);
+  }
   .token-flipper {
     position: absolute;
     inset: 0;
     transform-style: preserve-3d;
+    transition: translate 0.15s;
   }
   .token-face {
-    --light: #5d97dd;
-    --mid: #2c62ab;
-    --dark: #17396b;
     position: absolute;
-    inset: 5cqmin 7cqmin 10cqmin;
+    inset: 6cqmin 8cqmin 10cqmin;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    border-radius: 13cqmin;
+    gap: 5cqmin;
+    border-radius: 21cqmin;
     color: #fff;
+    background: var(--team);
+    box-shadow: 0 max(1.5px, 4cqmin) 0 var(--deep);
     backface-visibility: hidden;
-    background: linear-gradient(160deg, var(--light), var(--mid) 45%, var(--mid) 70%, var(--dark));
-    box-shadow:
-      inset 0 max(1px, 3cqmin) 0 rgb(255 255 255 / 0.38),
-      inset max(1px, 2cqmin) 0 0 rgb(255 255 255 / 0.14),
-      inset 0 calc(-1 * max(1px, 3cqmin)) 0 rgb(0 0 0 / 0.22),
-      0 max(2px, 6cqmin) 0 var(--dark),
-      0 max(3px, 10cqmin) max(3px, 8cqmin) rgb(20 22 10 / 0.5);
   }
-  .token-red .token-face {
-    --light: #e4705f;
-    --mid: #b3362a;
-    --dark: #6d1a13;
+  /* Bandeira e Bomba, que não se movem, usam o tom escuro. */
+  .token-fixed .token-face:not(.token-back) {
+    background: var(--deep);
   }
   .token-back {
     transform: rotateY(180deg);
-    background:
-      repeating-linear-gradient(45deg, rgb(255 255 255 / 0.07) 0 4cqmin, transparent 4cqmin 9cqmin),
-      linear-gradient(160deg, var(--light), var(--mid) 45%, var(--dark));
   }
-  .token-label {
-    font-family: var(--font-display);
-    font-size: 46cqmin;
-    font-weight: 700;
-    line-height: 0.86;
-    text-shadow: 0 1px 1px rgb(0 0 0 / 0.45);
+  .token-number {
+    font-size: 50cqmin;
+    font-weight: 600;
+    line-height: 0.8;
+    letter-spacing: -0.04em;
   }
-  .token-icon {
-    width: 36cqmin;
-    height: 36cqmin;
+  .token-symbol {
+    width: 48cqmin;
+    height: 48cqmin;
   }
-  .token-back .token-icon {
-    width: 54cqmin;
-    height: 54cqmin;
-    opacity: 0.9;
+  .token-corner {
+    position: absolute;
+    top: 8cqmin;
+    left: 11cqmin;
+    font-size: 25cqmin;
+    font-weight: 600;
+    line-height: 1;
+  }
+  .token-has-corner .token-symbol {
+    translate: 6cqmin 7cqmin;
+  }
+  .token-crest {
+    width: 34cqmin;
+    height: 34cqmin;
+    opacity: 0.55;
+  }
+  /* A insígnia dos oficiais só entra quando há espaço para lê-la. */
+  .token-insignia {
+    display: none;
+    width: 40cqmin;
+    height: 17cqmin;
+  }
+  @container (min-width: 72px) {
+    .token-number {
+      font-size: 42cqmin;
+    }
+    .token-insignia {
+      display: block;
+    }
+  }
+  .token-selected .token-flipper {
+    translate: 0 -6cqmin;
   }
   .token-selected .token-face {
-    outline: max(2px, 6cqmin) solid #ffe27a;
-    filter: brightness(1.12);
+    box-shadow:
+      0 0 0 max(2px, 5cqmin) #fff,
+      0 0 0 max(4px, 10cqmin) var(--color-ink),
+      0 16cqmin 16cqmin rgb(24 33 47 / 0.35);
   }
   /* Marca as próprias peças que o adversário já conhece. */
   .token-known::after {
     content: '';
     position: absolute;
-    top: 12cqmin;
-    right: 14cqmin;
+    top: 13cqmin;
+    right: 15cqmin;
     width: 13cqmin;
     height: 13cqmin;
     border-radius: 50%;
-    background: #ffe27a;
+    background: #ffd84d;
+  }
+
+  .mark-attack {
+    position: absolute;
+    inset: 2%;
+    border: max(2px, 0.6cqmin) solid #c8102e;
+    border-radius: 24%;
+    box-shadow: inset 0 0 0 2px #fff;
+  }
+  .mark-attack svg {
+    position: absolute;
+    top: -8%;
+    right: -8%;
+    width: 44%;
+    height: 44%;
+    border-radius: 50%;
+    background: #fff;
+    color: #c8102e;
   }
 }
 
 @layer components {
   .sheet::backdrop {
-    background: rgb(12 15 11 / 0.7);
+    background: rgb(24 33 47 / 0.45);
   }
   @media (prefers-reduced-motion: no-preference) {
     .sheet[open] {

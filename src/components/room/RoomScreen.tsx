@@ -102,18 +102,20 @@ export function RoomScreen({ code, side }: { code: string; side: Player }) {
       <main className="fixed inset-0 mx-auto flex h-dvh max-w-3xl flex-col overflow-hidden pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
         <header className="flex h-14 shrink-0 items-center gap-1 px-2">
           <Link href="/" className="btn-icon" aria-label="Voltar ao início"><House aria-hidden /></Link>
-          <p
-            role="status"
-            data-testid="status"
-            className={`min-w-0 flex-1 truncate rounded-lg px-2 py-1.5 text-center font-display text-xl font-bold ${
-              myTurn ? 'bg-brass text-brass-ink' : 'text-ink'
-            }`}
-          >
-            {statusOf(view)}
-          </p>
+          <div className="flex min-w-0 flex-1 justify-center">
+            <p
+              role="status"
+              data-testid="status"
+              className={`truncate rounded-full py-1.5 font-semibold sm:text-lg ${
+                !myTurn ? '' : side === 'blue' ? 'bg-blue-team px-5 text-white' : 'bg-red-team px-5 text-white'
+              }`}
+            >
+              {statusOf(view)}
+            </p>
+          </div>
           <button
             type="button"
-            className="flex min-h-11 items-center gap-1.5 rounded-lg px-2 font-display text-xl font-semibold tracking-wider hover:bg-raised"
+            className="flex min-h-11 items-center gap-1 rounded-lg px-1.5 font-semibold tracking-wide sm:text-lg hover:bg-raised"
             aria-label={`Sala ${code}: copiar link do oponente`}
             onClick={() => void copyInvite()}
           >
@@ -124,7 +126,7 @@ export function RoomScreen({ code, side }: { code: string; side: Player }) {
           </button>
         </header>
 
-        <div className="board-area mx-1 flex min-h-0 flex-1 items-center justify-center">
+        <div className="board-area mx-2 flex min-h-0 flex-1 items-center justify-center">
           <Board
             view={view}
             selectedId={selected?.id ?? null}

@@ -1,33 +1,7 @@
 import { Binoculars, Bomb, Flag, HatGlasses, Pickaxe } from 'lucide-react';
-import type { ReactNode } from 'react';
 import type { Rank } from '@/lib/game';
 
-const STAR = 'm12 2 2.9 6.2 6.8.8-5 4.7 1.3 6.7-6-3.3-6 3.3 1.3-6.7-5-4.7 6.8-.8z';
-
-const star = (x: number, y: number, scale: number) => (
-  <path key={`${x}-${y}`} d={STAR} transform={`translate(${x} ${y}) scale(${scale})`} fill="currentColor" />
-);
-const chevron = (y: number) => <path key={y} d={`m4 ${y} 8-5 8 5`} />;
-const bar = (x: number) => <rect key={x} x={x} y="4" width="4.5" height="16" rx="1" fill="currentColor" stroke="none" />;
-
-/** Insígnias dos oficiais: estrelas, barras e divisas, legíveis em tamanho mínimo. */
-const INSIGNIA: Partial<Record<Rank, ReactNode>> = {
-  marshal: (
-    <>
-      {star(4.8, 1.5, 0.6)}
-      <path d="M4 8c-1.5 7 2 12 8 13 6-1 9.5-6 8-13" />
-      <path d="M2 12.5 5 14M4 18l3-.5M22 12.5 19 14M20 18l-3-.5" />
-    </>
-  ),
-  general: [star(6, 0, 0.5), star(0, 11, 0.5), star(12, 11, 0.5)],
-  colonel: [star(0, 6, 0.5), star(12, 6, 0.5)],
-  major: star(1.2, 1.2, 0.9),
-  captain: [bar(6), bar(13.5)],
-  lieutenant: bar(9.75),
-  sergeant: [chevron(10), chevron(15), chevron(20)],
-};
-
-const LUCIDE: Partial<Record<Rank, typeof Bomb>> = {
+const SYMBOLS: Partial<Record<Rank, typeof Bomb>> = {
   miner: Pickaxe,
   scout: Binoculars,
   spy: HatGlasses,
@@ -35,36 +9,52 @@ const LUCIDE: Partial<Record<Rank, typeof Bomb>> = {
   flag: Flag,
 };
 
-interface Props {
-  rank: Rank;
-  className?: string;
+export const hasSymbol = (rank: Rank): boolean => rank in SYMBOLS;
+
+/** Símbolo das peças especiais. */
+export function RankSymbol({ rank, className }: { rank: Rank; className?: string }) {
+  const Icon = SYMBOLS[rank];
+  return Icon ? <Icon className={className} strokeWidth={2} aria-hidden /> : null;
 }
 
-export function RankIcon({ rank, className }: Props) {
-  const Icon = LUCIDE[rank];
-  if (Icon) return <Icon className={className} strokeWidth={2.4} aria-hidden />;
+const STAR = 'M0-5 1.5-1.8 5-1.5 2.3.8 3.1 4.2 0 2.4-3.1 4.2-2.3.8-5-1.5-1.5-1.8z';
+const CHEVRON = 'M-4 2.5 0-2 4 2.5';
+
+/** Insígnias dos oficiais: estrelas para o alto comando, divisas para os demais. */
+const INSIGNIA: Partial<Record<Rank, { shape: 'star' | 'chevron'; count: number }>> = {
+  marshal: { shape: 'star', count: 4 },
+  general: { shape: 'star', count: 3 },
+  colonel: { shape: 'star', count: 2 },
+  major: { shape: 'star', count: 1 },
+  captain: { shape: 'chevron', count: 3 },
+  lieutenant: { shape: 'chevron', count: 2 },
+  sergeant: { shape: 'chevron', count: 1 },
+};
+
+export function RankInsignia({ rank, className }: { rank: Rank; className?: string }) {
+  const insignia = INSIGNIA[rank];
+  if (!insignia) return null;
+  const { shape, count } = insignia;
   return (
-    <svg
-      viewBox="0 0 24 24"
-      className={className}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2.4}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-    >
-      {INSIGNIA[rank]}
+    <svg viewBox="-24 -6 48 12" className={className} aria-hidden>
+      {Array.from({ length: count }, (_, index) => (
+        <path
+          key={index}
+          transform={`translate(${(index - (count - 1) / 2) * 12} 0)`}
+          {...(shape === 'star'
+            ? { d: STAR, fill: 'currentColor' }
+            : { d: CHEVRON, fill: 'none', stroke: 'currentColor', strokeWidth: 2.4, strokeLinecap: 'round', strokeLinejoin: 'round' })}
+        />
+      ))}
     </svg>
   );
 }
 
-/** Brasão impresso no verso das peças. */
+/** Marca discreta no verso das peças. */
 export function ArmyCrest({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" className={className} aria-hidden>
-      <path d="M12 1.5 21 4.500v7c0 5.5-3.8 9.2-9 11-5.2-1.8-9-5.5-9-11v-7z" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinejoin="round" />
-      <path d={STAR} transform="translate(5.4 5) scale(.55)" fill="currentColor" />
+      <path d="M12 2 21 5v7c0 5-3.7 8.5-9 10-5.3-1.5-9-5-9-10V5z" fill="currentColor" />
     </svg>
   );
 }

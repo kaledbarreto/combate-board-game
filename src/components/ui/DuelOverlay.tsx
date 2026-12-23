@@ -25,7 +25,7 @@ export function DuelOverlay({ combat, you }: { combat: Combat; you: Player }) {
     >
       <motion.div
         className="size-28"
-        animate={lost ? { opacity: 0.3, scale: 0.82, rotate: from * 10 } : { scale: 1.08 }}
+        animate={lost ? { opacity: 0.45, scale: 0.82, rotate: from * 10 } : { scale: 1.08 }}
         transition={{ delay: REVEAL_DELAY, duration: 0.3 }}
       >
         <PieceToken owner={piece.owner} rank={piece.rank} flipIn />
@@ -46,19 +46,19 @@ export function DuelOverlay({ combat, you }: { combat: Combat; you: Player }) {
     <motion.div
       data-testid="duel"
       role="status"
-      className="fixed inset-0 z-20 flex items-center justify-center bg-black/65 p-4"
+      className="fixed inset-0 z-20 flex items-center justify-center bg-[#18212f]/45 p-4"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.15 }}
     >
-      <div className="flex flex-col items-center gap-3 rounded-2xl bg-panel px-5 py-6 shadow-2xl">
+      <div className="flex flex-col items-center gap-3 rounded-3xl bg-panel px-5 py-6 shadow-2xl">
         <div className="flex gap-2">
           {fighter(combat.attacker, 'Ataque', -1, combat.outcome !== 'attacker')}
           {fighter(combat.defender, 'Defesa', 1, combat.outcome !== 'defender')}
         </div>
         <motion.p
-          className="font-display text-2xl font-bold text-brass"
+          className="font-display text-2xl font-bold"
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: REVEAL_DELAY, duration: 0.2 }}

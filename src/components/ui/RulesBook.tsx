@@ -44,7 +44,7 @@ const TABS: { id: string; label: string; content: ReactNode }[] = [
     label: 'Patentes',
     content: (
       <>
-        <p className="mb-3 text-muted">O número é a força. A quantidade vale para o modo Clássico e, depois da barra, para o Rápido.</p>
+        <p className="mb-3 text-muted">O número é a força. As peças em tom escuro não se movem. A quantidade vale para o modo Clássico e, depois da barra, para o Rápido.</p>
         <ul className="space-y-2">
           {RANK_ORDER.map((rank) => (
             <li key={rank} className="flex items-center gap-3">
@@ -106,7 +106,7 @@ export function RulesBook({ onClose }: { onClose: () => void }) {
             aria-selected={tab.id === active}
             aria-controls="regras-conteudo"
             className={`min-h-11 flex-1 border-b-2 px-1 text-sm font-semibold ${
-              tab.id === active ? 'border-brass text-ink' : 'border-line text-muted'
+              tab.id === active ? 'border-accent text-ink' : 'border-line text-muted'
             }`}
             onClick={() => setActive(tab.id)}
           >

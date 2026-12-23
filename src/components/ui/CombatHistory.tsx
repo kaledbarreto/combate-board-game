@@ -1,13 +1,18 @@
+import { RankSymbol } from '@/components/board/RankIcon';
 import { RANKS } from '@/lib/game';
 import type { Combat, Combatant, Player } from '@/lib/game';
 
 const Fighter = ({ piece, lost }: { piece: Combatant; lost: boolean }) => (
   <span
-    className={`inline-flex h-7 min-w-6 items-center justify-center rounded px-0.5 font-display text-lg font-bold ${
-      piece.owner === 'blue' ? 'bg-[#2c62ab]' : 'bg-[#b3362a]'
-    } ${lost ? 'line-through opacity-50' : ''}`}
+    className={`inline-flex h-7 min-w-6 items-center justify-center rounded-md px-0.5 font-semibold text-white ${
+      piece.owner === 'blue' ? 'bg-blue-team' : 'bg-red-team'
+    } ${lost ? 'opacity-35' : ''}`}
   >
-    {RANKS[piece.rank].label}
+    {/^\d/.test(RANKS[piece.rank].label) ? (
+      RANKS[piece.rank].label
+    ) : (
+      <RankSymbol rank={piece.rank} className="size-4.5" />
+    )}
   </span>
 );
 
