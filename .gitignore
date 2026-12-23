@@ -2,12 +2,10 @@
 node_modules/
 
 # Build
-dist/
+.next/
+out/
 *.tsbuildinfo
-
-# Vite
-.vite/
-*.local
+next-env.d.ts
 
 # Variáveis de ambiente
 .env
