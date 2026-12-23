@@ -75,6 +75,7 @@ export function connectLocalRoom(code: string, side: Player): RoomClient {
       status: 'ready',
       view: viewFor(room.game, side),
       opponentJoined: room.joined[opponentOf(side)],
+      connected: true,
     };
   };
   const emit = () => {

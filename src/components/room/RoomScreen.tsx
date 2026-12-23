@@ -1,9 +1,9 @@
 'use client';
 
 import { AnimatePresence, MotionConfig } from 'framer-motion';
-import { BookOpen, Check, Copy, ExternalLink, House, Layers, Shuffle, Undo2 } from 'lucide-react';
+import { BookOpen, Check, Copy, ExternalLink, House, Layers, Share2, Shuffle, Undo2 } from 'lucide-react';
 import Link from 'next/link';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Board } from '@/components/board/Board';
 import { CombatHistory } from '@/components/ui/CombatHistory';
 import { DuelOverlay } from '@/components/ui/DuelOverlay';
@@ -11,9 +11,8 @@ import { PiecesDrawer } from '@/components/ui/PiecesDrawer';
 import { ResultModal } from '@/components/ui/ResultModal';
 import { RulesBook } from '@/components/ui/RulesBook';
 import { opponentOf, samePos } from '@/lib/game';
-import type { GameAction, Player, PlayerView, Pos, ViewPiece } from '@/lib/game';
-import { connectLocalRoom, localRoomPath } from '@/lib/multiplayer/local-room';
-import type { RoomSnapshot } from '@/lib/multiplayer/types';
+import type { GameAction, PlayerView, Pos, ViewPiece } from '@/lib/game';
+import type { RoomClient, RoomSnapshot } from '@/lib/multiplayer/types';
 import { RoomNotice } from './RoomNotice';
 import { usePresentedView } from './usePresentedView';
 
@@ -25,8 +24,16 @@ function statusOf(view: PlayerView): string {
   return view.turn === view.you ? 'Sua vez' : 'Vez do oponente';
 }
 
-export function RoomScreen({ code, side }: { code: string; side: Player }) {
-  const client = useMemo(() => connectLocalRoom(code, side), [code, side]);
+interface Props {
+  code: string;
+  client: RoomClient;
+  /** Endereço que coloca o oponente na sala. */
+  invitePath: string;
+  /** No teste local o oponente é outra aba; na sala online, outra pessoa. */
+  isLocal: boolean;
+}
+
+export function RoomScreen({ code, client, invitePath, isLocal }: Props) {
   const [snapshot, setSnapshot] = useState<RoomSnapshot | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [panel, setPanel] = useState<Panel>(null);
@@ -53,10 +60,22 @@ export function RoomScreen({ code, side }: { code: string; side: Player }) {
 
   if (snapshot?.status === 'missing') {
     return (
-      <RoomNotice title={`A sala ${code} não existe neste navegador`}>
-        Salas de teste só funcionam no navegador em que foram criadas e expiram depois de um dia.
+      <RoomNotice title={`A sala ${code} não existe`}>
+        {isLocal
+          ? 'Salas de teste só funcionam no navegador em que foram criadas e expiram depois de um dia.'
+          : 'Confira o código com quem convidou você. Salas paradas são apagadas depois de dois dias.'}
       </RoomNotice>
     );
+  }
+  if (snapshot?.status === 'full') {
+    return (
+      <RoomNotice title={`A sala ${code} já está cheia`}>
+        Se você já estava nessa partida, abra a sala no mesmo navegador em que entrou.
+      </RoomNotice>
+    );
+  }
+  if (snapshot?.status === 'unavailable') {
+    return <RoomNotice title="Não foi possível abrir a sala">{snapshot.error}</RoomNotice>;
   }
   if (!view || !snapshot) return <main className="h-dvh" aria-busy />;
 
@@ -68,7 +87,7 @@ export function RoomScreen({ code, side }: { code: string; side: Player }) {
   const canAct = isSetup ? !isReady : view.phase === 'playing' && view.turn === view.you && !busy;
   const selected = canAct ? view.pieces.find((piece) => piece.id === selectedId) : undefined;
   const targets = selected && !isSetup ? (view.legalMoves[selected.id] ?? []) : [];
-  const opponentPath = localRoomPath(code, opponentOf(side));
+  const opponent = opponentOf(view.you);
 
   const onCellTap = (pos: Pos, piece: ViewPiece | undefined) => {
     if (!canAct) return;
@@ -86,12 +105,21 @@ export function RoomScreen({ code, side }: { code: string; side: Player }) {
     }
   };
 
-  const copyInvite = async () => {
+  const invite = async () => {
+    const url = new URL(invitePath, location.href).href;
+    if (!isLocal && navigator.share) {
+      try {
+        await navigator.share({ title: 'Combate', text: `Jogue Combate comigo. Sala ${code}`, url });
+        return;
+      } catch (error) {
+        if (error instanceof DOMException && error.name === 'AbortError') return;
+      }
+    }
     try {
-      await navigator.clipboard.writeText(new URL(opponentPath, location.href).href);
-      setToast('Link da aba do oponente copiado.');
+      await navigator.clipboard.writeText(url);
+      setToast('Link de convite copiado.');
     } catch {
-      setToast('Não foi possível copiar o link.');
+      setToast(`Não foi possível copiar o link. Passe o código ${code}.`);
     }
   };
 
@@ -107,7 +135,7 @@ export function RoomScreen({ code, side }: { code: string; side: Player }) {
               role="status"
               data-testid="status"
               className={`truncate rounded-full py-1.5 font-semibold sm:text-lg ${
-                !myTurn ? '' : side === 'blue' ? 'bg-blue-team px-5 text-white' : 'bg-red-team px-5 text-white'
+                !myTurn ? '' : view.you === 'blue' ? 'bg-blue-team px-5 text-white' : 'bg-red-team px-5 text-white'
               }`}
             >
               {statusOf(view)}
@@ -116,8 +144,8 @@ export function RoomScreen({ code, side }: { code: string; side: Player }) {
           <button
             type="button"
             className="flex min-h-11 items-center gap-1 rounded-lg px-1.5 font-semibold tracking-wide sm:text-lg hover:bg-raised"
-            aria-label={`Sala ${code}: copiar link do oponente`}
-            onClick={() => void copyInvite()}
+            aria-label={`Sala ${code}: enviar convite`}
+            onClick={() => void invite()}
           >
             {code} <Copy className="size-4 text-muted" aria-hidden />
           </button>
@@ -139,13 +167,19 @@ export function RoomScreen({ code, side }: { code: string; side: Player }) {
         <footer className="shrink-0 p-3">
           {isSetup ? (
             <div className="space-y-3">
-              {snapshot.status === 'ready' && !snapshot.opponentJoined ? (
-                <a href={opponentPath} target="_blank" rel="noopener" className="btn btn-secondary w-full">
-                  <ExternalLink className="size-5" aria-hidden /> Abrir aba do oponente
-                </a>
+              {!snapshot.opponentJoined ? (
+                isLocal ? (
+                  <a href={invitePath} target="_blank" rel="noopener" className="btn btn-secondary w-full">
+                    <ExternalLink className="size-5" aria-hidden /> Abrir aba do oponente
+                  </a>
+                ) : (
+                  <button type="button" className="btn btn-secondary w-full" onClick={() => void invite()}>
+                    <Share2 className="size-5" aria-hidden /> Convidar oponente
+                  </button>
+                )
               ) : (
                 <p className="text-center text-muted">
-                  {view.ready[opponentOf(side)]
+                  {view.ready[opponent]
                     ? 'O oponente está pronto.'
                     : isReady
                       ? 'O oponente ainda está se preparando.'
@@ -186,6 +220,11 @@ export function RoomScreen({ code, side }: { code: string; side: Player }) {
         <AnimatePresence>
           {duel && <DuelOverlay key={duel.seq} combat={duel} you={view.you} />}
         </AnimatePresence>
+        {!snapshot.connected && (
+          <p role="alert" className="fixed inset-x-4 top-16 z-30 mx-auto w-fit rounded-xl bg-ink px-4 py-2 text-center text-ground shadow-lg">
+            Sem conexão. Tentando de novo…
+          </p>
+        )}
         {toast && (
           <p role="alert" className="fixed inset-x-4 bottom-24 z-30 mx-auto w-fit rounded-lg bg-ink px-4 py-3 text-center font-medium text-ground shadow-lg">
             {toast}

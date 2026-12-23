@@ -1,13 +1,16 @@
 'use client';
 
-import { BookOpen, PanelsTopLeft } from 'lucide-react';
+import { BookOpen, PanelsTopLeft, Users } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import type { FormEvent } from 'react';
 import { PieceToken } from '@/components/board/PieceToken';
 import { RulesBook } from '@/components/ui/RulesBook';
 import { MODES, armySize } from '@/lib/game';
 import type { ModeId, Player, Rank } from '@/lib/game';
 import { createLocalRoom, localRoomPath } from '@/lib/multiplayer/local-room';
+import { createOnlineRoom, onlineRoomPath } from '@/lib/multiplayer/online-room';
+import { normalizeRoomCode } from '@/lib/multiplayer/room-code';
 
 const LINEUP: { owner: Player; rank: Rank | null }[] = [
   { owner: 'blue', rank: 'spy' },
@@ -18,11 +21,30 @@ const LINEUP: { owner: Player; rank: Rank | null }[] = [
   { owner: 'red', rank: null },
 ];
 
-export function Home() {
+export function Home({ onlineAvailable }: { onlineAvailable: boolean }) {
   const router = useRouter();
   const [mode, setMode] = useState<ModeId>('quick');
   const [showRules, setShowRules] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [creating, setCreating] = useState(false);
+  const [code, setCode] = useState('');
+
+  const startOnline = async () => {
+    setCreating(true);
+    setError(null);
+    try {
+      router.push(onlineRoomPath(await createOnlineRoom(mode)));
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : 'Não foi possível criar a sala.');
+      setCreating(false);
+    }
+  };
+
+  const enterRoom = (event: FormEvent) => {
+    event.preventDefault();
+    if (code.length === 4) router.push(onlineRoomPath(code));
+    else setError('O código da sala tem 4 letras.');
+  };
 
   const startLocal = () => {
     try {
@@ -66,26 +88,40 @@ export function Home() {
             </label>
           ))}
         </fieldset>
-        <button type="button" className="btn btn-primary w-full" onClick={startLocal}>
+        <button
+          type="button"
+          className="btn btn-primary w-full"
+          disabled={!onlineAvailable || creating}
+          onClick={() => void startOnline()}
+        >
+          <Users className="size-5" aria-hidden /> {creating ? 'Criando sala…' : 'Criar sala'}
+        </button>
+        <button type="button" className="btn btn-secondary w-full" onClick={startLocal}>
           <PanelsTopLeft className="size-5" aria-hidden /> Testar sozinho (2 abas)
         </button>
-        {error && <p role="alert" className="text-red-team">{error}</p>}
       </section>
 
-      <section aria-labelledby="online" className="space-y-3">
-        <h2 id="online" className="font-semibold">Jogar em dois celulares</h2>
-        <button type="button" className="btn btn-secondary w-full" disabled>Criar sala</button>
+      <form className="space-y-2" onSubmit={enterRoom}>
+        <label htmlFor="codigo" className="block font-semibold">Entrar em uma sala</label>
         <div className="flex gap-3">
           <input
-            disabled
-            aria-label="Código da sala"
+            id="codigo"
+            value={code}
+            onChange={(event) => setCode(normalizeRoomCode(event.target.value))}
+            disabled={!onlineAvailable}
             placeholder="Código"
-            className="min-h-12 w-full min-w-0 flex-1 rounded-xl border border-line bg-panel px-4 font-display text-xl tracking-wider opacity-50"
+            autoComplete="off"
+            autoCapitalize="characters"
+            spellCheck={false}
+            className="min-h-12 w-full min-w-0 flex-1 rounded-xl border border-line bg-panel px-4 text-xl font-semibold tracking-wider placeholder:font-normal placeholder:text-muted disabled:opacity-50"
           />
-          <button type="button" className="btn btn-secondary" disabled>Entrar</button>
+          <button type="submit" className="btn btn-secondary" disabled={!onlineAvailable}>Entrar</button>
         </div>
-        <p className="text-sm text-muted">As salas online chegam na próxima etapa.</p>
-      </section>
+        {!onlineAvailable && (
+          <p className="text-sm text-muted">As salas online ainda não foram configuradas neste site.</p>
+        )}
+        {error && <p role="alert" className="text-red-team">{error}</p>}
+      </form>
 
       <button type="button" className="btn btn-secondary" onClick={() => setShowRules(true)}>
         <BookOpen className="size-5" aria-hidden /> Livro de regras

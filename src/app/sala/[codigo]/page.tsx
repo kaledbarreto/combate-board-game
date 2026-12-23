@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
+import { LocalRoom } from '@/components/room/LocalRoom';
+import { OnlineRoom } from '@/components/room/OnlineRoom';
 import { RoomNotice } from '@/components/room/RoomNotice';
-import { RoomScreen } from '@/components/room/RoomScreen';
 import { parseLocalSide } from '@/lib/multiplayer/local-room';
 import { normalizeRoomCode } from '@/lib/multiplayer/room-code';
+import { supabaseConfig } from '@/lib/server/config';
 
 interface Props {
   params: Promise<{ codigo: string }>;
@@ -16,12 +18,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function Page({ params, searchParams }: Props) {
   const code = normalizeRoomCode((await params).codigo);
   const side = parseLocalSide((await searchParams).teste);
-  if (!side) {
+  if (side) return <LocalRoom code={code} side={side} />;
+
+  const config = supabaseConfig();
+  if (!config) {
     return (
-      <RoomNotice title="Salas online ainda não estão disponíveis">
+      <RoomNotice title="As salas online ainda não foram configuradas">
         Por enquanto dá para jogar no modo de teste, com duas abas neste navegador.
       </RoomNotice>
     );
   }
-  return <RoomScreen code={code} side={side} />;
+  // Só a chave pública vai para o navegador.
+  return <OnlineRoom code={code} realtimeUrl={config.url} publishableKey={config.publishableKey} />;
 }
