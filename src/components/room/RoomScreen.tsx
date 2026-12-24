@@ -1,23 +1,27 @@
 'use client';
 
 import { AnimatePresence, MotionConfig } from 'framer-motion';
-import { BookOpen, Check, Copy, House, Layers, Share2, Shuffle, Undo2 } from 'lucide-react';
+import { BookOpen, Check, Copy, House, Layers, Settings, Share2, Shuffle, Undo2 } from 'lucide-react';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { Board } from '@/components/board/Board';
-import { ThemeToggle } from '@/components/theme/ThemeToggle';
 import { CombatHistory } from '@/components/ui/CombatHistory';
-import { DuelOverlay } from '@/components/ui/DuelOverlay';
+import { DuelOverlay, isExplosion } from '@/components/ui/DuelOverlay';
 import { PiecesDrawer } from '@/components/ui/PiecesDrawer';
 import { ResultModal } from '@/components/ui/ResultModal';
 import { RulesBook } from '@/components/ui/RulesBook';
+import { SettingsModal } from '@/components/ui/SettingsModal';
 import { opponentOf, samePos } from '@/lib/game';
 import type { GameAction, PlayerView, Pos, ViewPiece } from '@/lib/game';
 import type { RoomClient, RoomSnapshot } from '@/lib/multiplayer/types';
+import { useSettings } from '@/lib/settings';
+import { playSound } from '@/lib/sound';
 import { RoomNotice } from './RoomNotice';
+import { REVEAL_S } from './duel-timing';
+import { useGameSounds } from './useGameSounds';
 import { usePresentedView } from './usePresentedView';
 
-type Panel = 'rules' | 'pieces' | null;
+type Panel = 'rules' | 'pieces' | 'settings' | null;
 
 function statusOf(view: PlayerView): string {
   if (view.phase === 'setup') return view.ready[view.you] ? 'Aguardando' : 'Monte seu exército';
@@ -47,6 +51,9 @@ export function RoomScreen({ code, client, invitePath }: Props) {
   }, [toast]);
 
   const { view, duel, busy } = usePresentedView(snapshot?.status === 'ready' ? snapshot.view : null);
+
+  useGameSounds(view, duel);
+  const { effects } = useSettings();
 
   const send = useCallback(
     async (action: GameAction) => {
@@ -91,10 +98,12 @@ export function RoomScreen({ code, client, invitePath }: Props) {
     if (selected && targets.some((target) => samePos(target, pos))) {
       void send({ type: 'move', pieceId: selected.id, to: pos });
     } else if (isSetup && selected && piece && piece.id !== selected.id) {
+      playSound('move');
       void send({ type: 'swap', a: selected.id, b: piece.id });
     } else if (piece?.owner !== view.you || piece.id === selectedId) {
       setSelectedId(null);
     } else if (isSetup || view.legalMoves[piece.id]) {
+      playSound('select');
       setSelectedId(piece.id);
     } else {
       setSelectedId(null);
@@ -146,13 +155,18 @@ export function RoomScreen({ code, client, invitePath }: Props) {
           >
             {code} <Copy className="hidden size-4 text-muted sm:block" aria-hidden />
           </button>
-          <ThemeToggle />
+          <button type="button" className="btn-icon" aria-label="Ajustes" onClick={() => setPanel('settings')}>
+            <Settings aria-hidden />
+          </button>
           <button type="button" className="btn-icon" aria-label="Livro de regras" onClick={() => setPanel('rules')}>
             <BookOpen aria-hidden />
           </button>
         </header>
 
-        <div className="board-area mx-2 flex min-h-0 flex-1 items-center justify-center">
+        <div
+          className={`board-area mx-2 flex min-h-0 flex-1 items-center justify-center ${effects && duel && isExplosion(duel) ? 'shake' : ''}`}
+          style={{ animationDelay: `${REVEAL_S}s` }}
+        >
           <Board
             view={view}
             selectedId={selected?.id ?? null}
@@ -222,6 +236,7 @@ export function RoomScreen({ code, client, invitePath }: Props) {
             {toast}
           </p>
         )}
+        {panel === 'settings' && <SettingsModal onClose={() => setPanel(null)} />}
         {panel === 'rules' && <RulesBook onClose={() => setPanel(null)} />}
         {panel === 'pieces' && <PiecesDrawer view={view} onClose={() => setPanel(null)} />}
         {view.result && !resultClosed && !busy && (

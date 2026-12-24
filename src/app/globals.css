@@ -93,6 +93,17 @@
     @apply inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-ink transition-colors hover:bg-raised;
   }
 
+  .switch {
+    @apply relative h-8 w-14 shrink-0 cursor-pointer appearance-none rounded-full bg-line transition-colors checked:bg-blue-team;
+  }
+  .switch::before {
+    content: '';
+    @apply absolute top-1 left-1 size-6 rounded-full bg-white shadow transition-transform;
+  }
+  .switch:checked::before {
+    @apply translate-x-6;
+  }
+
   /* Tabuleiro: mede em cqmin para sempre caber na área livre, sem scroll. */
   .board-area {
     container-type: size;
@@ -295,6 +306,27 @@
     .sheet[open] {
       animation: sheet-in 0.22s ease-out;
     }
+    .shake {
+      animation: shake 0.5s linear;
+    }
+  }
+}
+
+@keyframes shake {
+  15% {
+    transform: translate(-8px, 4px);
+  }
+  30% {
+    transform: translate(7px, -5px);
+  }
+  45% {
+    transform: translate(-5px, -3px);
+  }
+  60% {
+    transform: translate(4px, 3px);
+  }
+  80% {
+    transform: translate(-2px, 1px);
   }
 }
 

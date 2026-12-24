@@ -6,6 +6,7 @@ Jogo web de tabuleiro para dois jogadores, feito para o celular, baseado no clá
 
 - Motor de regras completo, nos modos Clássico (10×10) e Rápido (6×6)
 - Salas online entre dois celulares, por código ou link de convite, com Supabase
+- Sons sintetizados no navegador, efeitos de combate e tema claro ou escuro
 
 ## Rodar localmente
 

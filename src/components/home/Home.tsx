@@ -1,12 +1,13 @@
 'use client';
 
-import { BookOpen, Users } from 'lucide-react';
+import { BookOpen, Settings as SettingsIcon, Users } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { PieceToken } from '@/components/board/PieceToken';
 import { ThemeToggle } from '@/components/theme/ThemeToggle';
 import { RulesBook } from '@/components/ui/RulesBook';
+import { SettingsModal } from '@/components/ui/SettingsModal';
 import { MODES, armySize } from '@/lib/game';
 import type { ModeId, Player, Rank } from '@/lib/game';
 import { createOnlineRoom, onlineRoomPath } from '@/lib/multiplayer/online-room';
@@ -25,6 +26,7 @@ export function Home({ onlineAvailable }: { onlineAvailable: boolean }) {
   const router = useRouter();
   const [mode, setMode] = useState<ModeId>('quick');
   const [showRules, setShowRules] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const [code, setCode] = useState('');
@@ -50,6 +52,9 @@ export function Home({ onlineAvailable }: { onlineAvailable: boolean }) {
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-7 px-5 py-8">
       <header>
         <div className="mb-3 flex justify-end">
+          <button type="button" className="btn-icon" aria-label="Ajustes" onClick={() => setShowSettings(true)}>
+            <SettingsIcon aria-hidden />
+          </button>
           <ThemeToggle />
         </div>
         <div className="mb-5 grid grid-cols-6" aria-hidden>
@@ -118,6 +123,7 @@ export function Home({ onlineAvailable }: { onlineAvailable: boolean }) {
       <button type="button" className="btn btn-secondary" onClick={() => setShowRules(true)}>
         <BookOpen className="size-5" aria-hidden /> Livro de regras
       </button>
+      {showSettings && <SettingsModal onClose={() => setShowSettings(false)} />}
       {showRules && <RulesBook onClose={() => setShowRules(false)} />}
     </main>
   );
