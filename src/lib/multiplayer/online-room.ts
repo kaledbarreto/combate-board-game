@@ -60,7 +60,7 @@ export function connectOnlineRoom(code: string, realtime: RealtimeConfig): RoomC
     emit({ status: 'ready', view, opponentJoined, connected: true });
   };
 
-  const refresh = async () => {
+  const fetchRoom = async () => {
     try {
       let response = await call<RoomResponse>(base);
       // Abrir o link do convite já ocupa a vaga livre.
@@ -70,6 +70,28 @@ export function connectOnlineRoom(code: string, realtime: RealtimeConfig): RoomC
       if (current?.status === 'ready') emit({ ...current, connected: false });
       else emit({ status: 'unavailable', error: messageOf(error) });
     }
+  };
+
+  /**
+   * Uma consulta por vez. Duas entradas simultâneas disputariam a mesma vaga, e
+   * o próprio convidado veria "sala cheia". Quem chega no meio pede só mais uma.
+   */
+  let running: Promise<void> | null = null;
+  let runAgain = false;
+  const refresh = (): Promise<void> => {
+    if (running) {
+      runAgain = true;
+      return running;
+    }
+    running = (async () => {
+      do {
+        runAgain = false;
+        await fetchRoom();
+      } while (runAgain && listener);
+    })().finally(() => {
+      running = null;
+    });
+    return running;
   };
 
   const loop = async () => {
