@@ -213,34 +213,38 @@
     height: 44cqmin;
     opacity: 0.6;
   }
-  /* Com espaço, o ícone vai para o centro e as estrelas ou divisas aparecem. */
-  @container (min-width: 50px) {
-    .token-number {
-      font-size: 26cqmin;
-    }
-    .token-numbered .token-icon {
-      width: 46cqmin;
-      height: 46cqmin;
-      translate: 4cqmin 4cqmin;
-    }
-    .token-insignia {
-      display: block;
-    }
-  }
   /* O "10" é mais largo: o ícone cede espaço. */
   .token-wide .token-icon {
     width: 45cqmin;
     height: 45cqmin;
     translate: 13cqmin 14cqmin;
   }
+  /* Com espaço, ícone e insígnia ficam centralizados, um sobre o outro. */
   @container (min-width: 50px) {
-    .token-wide .token-number {
-      font-size: 23cqmin;
-    }
-    .token-wide .token-icon {
+    .token-numbered .token-icon {
       width: 40cqmin;
       height: 40cqmin;
-      translate: 11cqmin 7cqmin;
+      translate: none;
+    }
+    .token-insignia {
+      display: block;
+    }
+    .token-face:has(.token-insignia) {
+      padding-top: 14cqmin;
+      gap: 4cqmin;
+    }
+    .token-number {
+      top: 6cqmin;
+      left: 8cqmin;
+      font-size: 22cqmin;
+    }
+    .token-wide .token-number {
+      left: 7cqmin;
+      font-size: 20cqmin;
+    }
+    .token-wide .token-icon {
+      width: 38cqmin;
+      height: 38cqmin;
     }
   }
   .token-selected .token-flipper {
