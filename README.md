@@ -6,7 +6,6 @@ Jogo web de tabuleiro para dois jogadores, feito para o celular, baseado no clá
 
 - Motor de regras completo, nos modos Clássico (10×10) e Rápido (6×6)
 - Salas online entre dois celulares, por código ou link de convite, com Supabase
-- Modo **Testar sozinho (2 abas)**, sem servidor
 
 ## Rodar localmente
 
@@ -19,7 +18,7 @@ npm test        # testes do motor de regras
 npm run build   # checagem de tipos e build de produção
 ```
 
-Para testar sozinho, crie a partida na tela inicial e toque em **Abrir aba do oponente**. As duas abas precisam estar no mesmo navegador.
+Para jogar é preciso configurar o Supabase, como explicado abaixo. Para testar sozinho, abra o convite em uma janela anônima.
 
 ## Salas online (Supabase)
 
@@ -32,19 +31,19 @@ Para testar sozinho, crie a partida na tela inicial e toque em **Abrir aba do op
 | `SUPABASE_PUBLISHABLE_KEY` | Chave pública (`sb_publishable_…`) |
 | `SUPABASE_SECRET_KEY` | Chave secreta (`sb_secret_…`), usada só no servidor |
 
-Sem essas variáveis o site funciona, mas só com o modo de duas abas.
+Sem essas variáveis o site abre, mas não cria salas.
 
 As rotas em `/api/salas` validam cada jogada e respondem apenas a visão de quem pergunta. O Realtime só avisa que a sala mudou; se ele falhar, o jogo consulta o servidor a cada poucos segundos. Salas paradas há mais de 48 horas são apagadas quando alguém cria outra.
 
 ## Estrutura
 
 - `src/lib/game/`: regras puras. `engine.ts` aplica ações e `view.ts` monta o que cada jogador pode ver
-- `src/lib/multiplayer/`: contrato de sala (`RoomClient`) e as implementações online e de duas abas
+- `src/lib/multiplayer/`: contrato de sala (`RoomClient`) e o cliente das salas online
 - `src/lib/server/`: salas no servidor e acesso ao Supabase
 - `src/components/`: tabuleiro, modais, tela inicial e sala
 - `src/app/`: página inicial e `/sala/[codigo]`
 
-A interface recebe apenas a `PlayerView`, que nunca traz a patente de uma peça inimiga que ainda não combateu. No modo de duas abas o estado completo fica no `localStorage`, então ele serve só para teste.
+A interface recebe apenas a `PlayerView`, que nunca traz a patente de uma peça inimiga que ainda não combateu.
 
 ## Deploy
 

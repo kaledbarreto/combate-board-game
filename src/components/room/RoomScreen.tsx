@@ -1,7 +1,7 @@
 'use client';
 
 import { AnimatePresence, MotionConfig } from 'framer-motion';
-import { BookOpen, Check, Copy, ExternalLink, House, Layers, Share2, Shuffle, Undo2 } from 'lucide-react';
+import { BookOpen, Check, Copy, House, Layers, Share2, Shuffle, Undo2 } from 'lucide-react';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { Board } from '@/components/board/Board';
@@ -30,11 +30,9 @@ interface Props {
   client: RoomClient;
   /** Endereço que coloca o oponente na sala. */
   invitePath: string;
-  /** No teste local o oponente é outra aba; na sala online, outra pessoa. */
-  isLocal: boolean;
 }
 
-export function RoomScreen({ code, client, invitePath, isLocal }: Props) {
+export function RoomScreen({ code, client, invitePath }: Props) {
   const [snapshot, setSnapshot] = useState<RoomSnapshot | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [panel, setPanel] = useState<Panel>(null);
@@ -62,9 +60,7 @@ export function RoomScreen({ code, client, invitePath, isLocal }: Props) {
   if (snapshot?.status === 'missing') {
     return (
       <RoomNotice title={`A sala ${code} não existe`}>
-        {isLocal
-          ? 'Salas de teste só funcionam no navegador em que foram criadas e expiram depois de um dia.'
-          : 'Confira o código com quem convidou você. Salas paradas são apagadas depois de dois dias.'}
+        Confira o código com quem convidou você. Salas paradas são apagadas depois de dois dias.
       </RoomNotice>
     );
   }
@@ -108,7 +104,7 @@ export function RoomScreen({ code, client, invitePath, isLocal }: Props) {
 
   const invite = async () => {
     const url = new URL(invitePath, location.href).href;
-    if (!isLocal && navigator.share) {
+    if (navigator.share) {
       try {
         await navigator.share({ title: 'Combate', text: `Jogue Combate comigo. Sala ${code}`, url });
         return;
@@ -170,15 +166,9 @@ export function RoomScreen({ code, client, invitePath, isLocal }: Props) {
           {isSetup ? (
             <div className="space-y-3">
               {!snapshot.opponentJoined ? (
-                isLocal ? (
-                  <a href={invitePath} target="_blank" rel="noopener" className="btn btn-secondary w-full">
-                    <ExternalLink className="size-5" aria-hidden /> Abrir aba do oponente
-                  </a>
-                ) : (
-                  <button type="button" className="btn btn-secondary w-full" onClick={() => void invite()}>
-                    <Share2 className="size-5" aria-hidden /> Convidar oponente
-                  </button>
-                )
+                <button type="button" className="btn btn-secondary w-full" onClick={() => void invite()}>
+                  <Share2 className="size-5" aria-hidden /> Convidar oponente
+                </button>
               ) : (
                 <p className="text-center text-muted">
                   {view.ready[opponent]

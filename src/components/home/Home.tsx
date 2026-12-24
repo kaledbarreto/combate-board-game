@@ -1,6 +1,6 @@
 'use client';
 
-import { BookOpen, PanelsTopLeft, Users } from 'lucide-react';
+import { BookOpen, Users } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
@@ -9,7 +9,6 @@ import { ThemeToggle } from '@/components/theme/ThemeToggle';
 import { RulesBook } from '@/components/ui/RulesBook';
 import { MODES, armySize } from '@/lib/game';
 import type { ModeId, Player, Rank } from '@/lib/game';
-import { createLocalRoom, localRoomPath } from '@/lib/multiplayer/local-room';
 import { createOnlineRoom, onlineRoomPath } from '@/lib/multiplayer/online-room';
 import { normalizeRoomCode } from '@/lib/multiplayer/room-code';
 
@@ -45,14 +44,6 @@ export function Home({ onlineAvailable }: { onlineAvailable: boolean }) {
     event.preventDefault();
     if (code.length === 4) router.push(onlineRoomPath(code));
     else setError('O código da sala tem 4 letras.');
-  };
-
-  const startLocal = () => {
-    try {
-      router.push(localRoomPath(createLocalRoom(mode), 'blue'));
-    } catch {
-      setError('O navegador bloqueou o armazenamento local. Saia da navegação privada e tente de novo.');
-    }
   };
 
   return (
@@ -99,9 +90,6 @@ export function Home({ onlineAvailable }: { onlineAvailable: boolean }) {
           onClick={() => void startOnline()}
         >
           <Users className="size-5" aria-hidden /> {creating ? 'Criando sala…' : 'Criar sala'}
-        </button>
-        <button type="button" className="btn btn-secondary w-full" onClick={startLocal}>
-          <PanelsTopLeft className="size-5" aria-hidden /> Testar sozinho (2 abas)
         </button>
       </section>
 

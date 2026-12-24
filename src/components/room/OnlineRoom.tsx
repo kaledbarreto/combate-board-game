@@ -15,5 +15,5 @@ export function OnlineRoom({ code, realtimeUrl, publishableKey }: Props) {
     () => connectOnlineRoom(code, { url: realtimeUrl, publishableKey }),
     [code, realtimeUrl, publishableKey],
   );
-  return <RoomScreen code={code} client={client} invitePath={onlineRoomPath(code)} isLocal={false} />;
+  return <RoomScreen code={code} client={client} invitePath={onlineRoomPath(code)} />;
 }

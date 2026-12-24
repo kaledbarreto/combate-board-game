@@ -9,7 +9,7 @@ export type RoomSnapshot =
 
 export type SendResult = { ok: true } | { ok: false; error: string };
 
-/** Contrato entre a interface e o transporte: duas abas ou sala online. */
+/** Contrato entre a interface e o transporte da sala. */
 export interface RoomClient {
   subscribe(listener: (snapshot: RoomSnapshot) => void): () => void;
   send(action: GameAction): Promise<SendResult>;
