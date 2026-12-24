@@ -51,3 +51,7 @@ A interface recebe apenas a `PlayerView`, que nunca traz a patente de uma peça 
 Importe o repositório na Vercel. O `vercel.json` já define o framework como Next.js, e cada push na `main` publica em produção.
 
 O GitHub Actions roda os testes e o build em pull requests e pushes na `main`.
+
+## Créditos
+
+Ícones das peças de [game-icons.net](https://game-icons.net), de Lorc, Delapouite, Skoll e outros autores, sob a licença [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).

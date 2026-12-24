@@ -137,7 +137,7 @@ export function Board({ view, selectedId, targets, disabled, onCellTap }: Props)
                   <Crosshair strokeWidth={2.5} aria-hidden />
                 </span>
               ) : (
-                <span className="size-[30%] rounded-full bg-[#189a55]" />
+                <span className="size-[30%] rounded-full bg-move" />
               )}
             </div>
           );

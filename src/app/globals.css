@@ -1,5 +1,7 @@
 @import 'tailwindcss';
 
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
 @theme {
   --font-sans: 'Outfit Variable', system-ui, sans-serif;
   --font-display: var(--font-sans);
@@ -16,13 +18,53 @@
   --color-blue-deep: #1b3fa6;
   --color-red-team: #d93d42;
   --color-red-deep: #a3262d;
+  /* Cor do time usada em texto sobre o fundo. */
+  --color-blue-text: #2b5ce0;
+  --color-red-text: #c42f35;
+
+  --color-board: #ffffff;
+  --color-tile: #e3e8ed;
+  --color-trail: #f7e2a0;
+  --color-lake: #b5dbe6;
+  --color-wave: #8cc3d3;
+  --color-move: #189a55;
+}
+
+/* O atributo é definido em ThemeScript, a partir do aparelho ou da escolha da pessoa. */
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-ground: #11161e;
+  --color-panel: #1b232f;
+  --color-raised: #2a3545;
+  --color-line: #3c495c;
+  --color-ink: #edf1f6;
+  --color-muted: #a3afbf;
+  --color-accent: #edf1f6;
+  --color-accent-ink: #11161e;
+  --color-blue-team: #3565e8;
+  --color-blue-deep: #203f9c;
+  --color-red-team: #d4383e;
+  --color-red-deep: #8a1f27;
+  --color-blue-text: #8fb0ff;
+  --color-red-text: #ff9296;
+
+  --color-board: #1b232f;
+  --color-tile: #2a3443;
+  --color-trail: #66572a;
+  --color-lake: #1f4a5a;
+  --color-wave: #3a7486;
+  --color-move: #2fbf73;
 }
 
 @layer base {
+  :root {
+    color-scheme: light;
+  }
+
   html {
     background: var(--color-ground);
     color: var(--color-ink);
-    color-scheme: light;
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -39,10 +81,10 @@
 
 @layer components {
   .btn {
-    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-4 text-base font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-4 text-base font-semibold transition disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-primary {
-    @apply bg-accent text-accent-ink hover:bg-[#2c394d];
+    @apply bg-accent text-accent-ink hover:opacity-85;
   }
   .btn-secondary {
     @apply bg-raised text-ink hover:bg-line;
@@ -67,8 +109,8 @@
     inset: 0;
     display: grid;
     border-radius: 14px;
-    background: #fff;
-    box-shadow: 0 0 0 3px #fff, 0 10px 30px rgb(24 33 47 / 0.1);
+    background: var(--color-board);
+    box-shadow: 0 0 0 3px var(--color-board), 0 10px 30px rgb(0 0 0 / 0.1);
   }
   /* A casa ocupa toda a área de toque; o azulejo visível é um pouco menor. */
   .cell {
@@ -79,11 +121,11 @@
     position: absolute;
     inset: 3.5%;
     border-radius: 16%;
-    background: #e3e8ed;
+    background: var(--color-tile);
     transition: background-color 0.2s;
   }
   .cell-trail::before {
-    background: #f7e2a0;
+    background: var(--color-trail);
   }
   .cell:focus-visible {
     outline-offset: -3px;
@@ -97,11 +139,11 @@
     width: 100%;
     height: 100%;
     border-radius: 14px;
-    background: #b5dbe6;
-    color: #8cc3d3;
+    background: var(--color-lake);
+    color: var(--color-wave);
   }
 
-  /* Peça: placa lisa com uma borda fina embaixo e um único elemento central. */
+  /* Peça: placa lisa com uma borda fina embaixo com o ícone da patente. */
   .token {
     --team: var(--color-blue-team);
     --deep: var(--color-blue-deep);
@@ -142,44 +184,63 @@
   .token-back {
     transform: rotateY(180deg);
   }
+  /* Em casas pequenas, número e ícone dividem a peça em diagonal, como carta. */
+  .token-icon {
+    width: 56cqmin;
+    height: 56cqmin;
+  }
+  .token-numbered .token-icon {
+    width: 50cqmin;
+    height: 50cqmin;
+    translate: 10cqmin 11cqmin;
+  }
   .token-number {
-    font-size: 50cqmin;
-    font-weight: 600;
-    line-height: 0.8;
-    letter-spacing: -0.04em;
-  }
-  .token-symbol {
-    width: 48cqmin;
-    height: 48cqmin;
-  }
-  .token-corner {
     position: absolute;
-    top: 8cqmin;
-    left: 11cqmin;
-    font-size: 25cqmin;
-    font-weight: 600;
-    line-height: 1;
+    top: 7cqmin;
+    left: 9cqmin;
+    font-size: 33cqmin;
+    font-weight: 700;
+    line-height: 0.8;
+    letter-spacing: -0.05em;
   }
-  .token-has-corner .token-symbol {
-    translate: 6cqmin 7cqmin;
-  }
-  .token-crest {
-    width: 34cqmin;
-    height: 34cqmin;
-    opacity: 0.55;
-  }
-  /* A insígnia dos oficiais só entra quando há espaço para lê-la. */
   .token-insignia {
     display: none;
-    width: 40cqmin;
-    height: 17cqmin;
+    width: 52cqmin;
+    height: 14cqmin;
   }
-  @container (min-width: 72px) {
+  .token-crest {
+    width: 44cqmin;
+    height: 44cqmin;
+    opacity: 0.6;
+  }
+  /* Com espaço, o ícone vai para o centro e as estrelas ou divisas aparecem. */
+  @container (min-width: 50px) {
     .token-number {
-      font-size: 42cqmin;
+      font-size: 26cqmin;
+    }
+    .token-numbered .token-icon {
+      width: 46cqmin;
+      height: 46cqmin;
+      translate: 4cqmin 4cqmin;
     }
     .token-insignia {
       display: block;
+    }
+  }
+  /* O "10" é mais largo: o ícone cede espaço. */
+  .token-wide .token-icon {
+    width: 45cqmin;
+    height: 45cqmin;
+    translate: 13cqmin 14cqmin;
+  }
+  @container (min-width: 50px) {
+    .token-wide .token-number {
+      font-size: 23cqmin;
+    }
+    .token-wide .token-icon {
+      width: 40cqmin;
+      height: 40cqmin;
+      translate: 11cqmin 7cqmin;
     }
   }
   .token-selected .token-flipper {
@@ -187,7 +248,7 @@
   }
   .token-selected .token-face {
     box-shadow:
-      0 0 0 max(2px, 5cqmin) #fff,
+      0 0 0 max(2px, 5cqmin) var(--color-board),
       0 0 0 max(4px, 10cqmin) var(--color-ink),
       0 16cqmin 16cqmin rgb(24 33 47 / 0.35);
   }
@@ -224,7 +285,7 @@
 
 @layer components {
   .sheet::backdrop {
-    background: rgb(24 33 47 / 0.45);
+    background: rgb(10 14 20 / 0.6);
   }
   @media (prefers-reduced-motion: no-preference) {
     .sheet[open] {

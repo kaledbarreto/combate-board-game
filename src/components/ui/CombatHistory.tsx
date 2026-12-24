@@ -1,4 +1,4 @@
-import { RankSymbol } from '@/components/board/RankIcon';
+import { RankIcon } from '@/components/board/RankIcon';
 import { RANKS } from '@/lib/game';
 import type { Combat, Combatant, Player } from '@/lib/game';
 
@@ -11,7 +11,7 @@ const Fighter = ({ piece, lost }: { piece: Combatant; lost: boolean }) => (
     {/^\d/.test(RANKS[piece.rank].label) ? (
       RANKS[piece.rank].label
     ) : (
-      <RankSymbol rank={piece.rank} className="size-4.5" />
+      <RankIcon rank={piece.rank} className="size-4.5" />
     )}
   </span>
 );

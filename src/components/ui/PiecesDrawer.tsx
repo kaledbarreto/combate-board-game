@@ -16,7 +16,7 @@ export function PiecesDrawer({ view, onClose }: { view: PlayerView; onClose: () 
       <div className="grid grid-cols-2 gap-6">
         {sides.map(({ owner, label }) => (
           <section key={owner} aria-label={label}>
-            <h3 className={`mb-2 font-semibold ${owner === 'blue' ? 'text-blue-team' : 'text-red-team'}`}>{label}</h3>
+            <h3 className={`mb-2 font-semibold ${owner === 'blue' ? 'text-blue-text' : 'text-red-text'}`}>{label}</h3>
             <ul>
               {RANK_ORDER.filter((rank) => army[rank] > 0).map((rank) => {
                 const lost = view.captured.filter((piece) => piece.owner === owner && piece.rank === rank).length;

@@ -44,7 +44,7 @@ const TABS: { id: string; label: string; content: ReactNode }[] = [
     label: 'Patentes',
     content: (
       <>
-        <p className="mb-3 text-muted">O número é a força. As peças em tom escuro não se movem. A quantidade vale para o modo Clássico e, depois da barra, para o Rápido.</p>
+        <p className="mb-3 text-muted">O número é a força, e as estrelas e divisas mostram o posto. As peças em tom escuro não se movem. A quantidade vale para o modo Clássico e, depois da barra, para o Rápido.</p>
         <ul className="space-y-2">
           {RANK_ORDER.map((rank) => (
             <li key={rank} className="flex items-center gap-3">
@@ -59,6 +59,11 @@ const TABS: { id: string; label: string; content: ReactNode }[] = [
             </li>
           ))}
         </ul>
+        <p className="mt-4 text-sm text-muted">
+          Ícones de{' '}
+          <a href="https://game-icons.net" target="_blank" rel="noopener" className="underline">game-icons.net</a>
+          , licença CC BY 3.0.
+        </p>
       </>
     ),
   },

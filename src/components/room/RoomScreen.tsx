@@ -5,6 +5,7 @@ import { BookOpen, Check, Copy, ExternalLink, House, Layers, Share2, Shuffle, Un
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { Board } from '@/components/board/Board';
+import { ThemeToggle } from '@/components/theme/ThemeToggle';
 import { CombatHistory } from '@/components/ui/CombatHistory';
 import { DuelOverlay } from '@/components/ui/DuelOverlay';
 import { PiecesDrawer } from '@/components/ui/PiecesDrawer';
@@ -19,7 +20,7 @@ import { usePresentedView } from './usePresentedView';
 type Panel = 'rules' | 'pieces' | null;
 
 function statusOf(view: PlayerView): string {
-  if (view.phase === 'setup') return view.ready[view.you] ? 'Aguardando oponente' : 'Monte seu exército';
+  if (view.phase === 'setup') return view.ready[view.you] ? 'Aguardando' : 'Monte seu exército';
   if (view.phase === 'finished') return 'Fim de jogo';
   return view.turn === view.you ? 'Sua vez' : 'Vez do oponente';
 }
@@ -128,7 +129,7 @@ export function RoomScreen({ code, client, invitePath, isLocal }: Props) {
   return (
     <MotionConfig reducedMotion="user">
       <main className="fixed inset-0 mx-auto flex h-dvh max-w-3xl flex-col overflow-hidden pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
-        <header className="flex h-14 shrink-0 items-center gap-1 px-2">
+        <header className="flex h-14 shrink-0 items-center px-2 sm:gap-1">
           <Link href="/" className="btn-icon" aria-label="Voltar ao início"><House aria-hidden /></Link>
           <div className="flex min-w-0 flex-1 justify-center">
             <p
@@ -147,8 +148,9 @@ export function RoomScreen({ code, client, invitePath, isLocal }: Props) {
             aria-label={`Sala ${code}: enviar convite`}
             onClick={() => void invite()}
           >
-            {code} <Copy className="size-4 text-muted" aria-hidden />
+            {code} <Copy className="hidden size-4 text-muted sm:block" aria-hidden />
           </button>
+          <ThemeToggle />
           <button type="button" className="btn-icon" aria-label="Livro de regras" onClick={() => setPanel('rules')}>
             <BookOpen aria-hidden />
           </button>

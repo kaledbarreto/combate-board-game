@@ -3,7 +3,7 @@
 import { motion } from 'framer-motion';
 import { RANKS } from '@/lib/game';
 import type { Player, Rank } from '@/lib/game';
-import { ArmyCrest, RankInsignia, RankSymbol, hasSymbol } from './RankIcon';
+import { ArmyCrest, RankIcon, RankInsignia } from './RankIcon';
 
 interface Props {
   owner: Player;
@@ -16,17 +16,16 @@ interface Props {
 }
 
 export function PieceToken({ owner, rank, selected, known, flipIn }: Props) {
-  // As especiais mostram o símbolo; Sapador e Batedor levam também a força no canto.
-  const isSpecial = rank !== null && hasSymbol(rank);
-  const isFixed = rank !== null && RANKS[rank].power === null;
-  const hasCorner = rank === 'miner' || rank === 'scout';
+  // Espião, Bomba e Bandeira valem pelo símbolo; as demais levam a força no canto.
+  const strength = rank !== null && /^\d+$/.test(RANKS[rank].label) ? RANKS[rank].label : null;
   const classes = [
     'token',
     owner === 'red' && 'token-red',
     selected && 'token-selected',
     known && 'token-known',
-    isFixed && 'token-fixed',
-    hasCorner && 'token-has-corner',
+    rank !== null && RANKS[rank].power === null && 'token-fixed',
+    strength && 'token-numbered',
+    strength && strength.length > 1 && 'token-wide',
   ];
   return (
     <div className={classes.filter(Boolean).join(' ')}>
@@ -37,11 +36,10 @@ export function PieceToken({ owner, rank, selected, known, flipIn }: Props) {
         transition={{ duration: 0.45, delay: flipIn ? 0.35 : 0, ease: [0.3, 0, 0.2, 1] }}
       >
         <div className="token-face">
-          {rank && isSpecial && <RankSymbol rank={rank} className="token-symbol" />}
-          {rank && hasCorner && <span className="token-corner">{RANKS[rank].label}</span>}
-          {rank && !isSpecial && (
+          {rank && (
             <>
-              <span className="token-number">{RANKS[rank].label}</span>
+              {strength && <span className="token-number">{strength}</span>}
+              <RankIcon rank={rank} className="token-icon" />
               <RankInsignia rank={rank} className="token-insignia" />
             </>
           )}

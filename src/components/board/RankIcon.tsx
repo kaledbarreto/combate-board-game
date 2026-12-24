@@ -1,20 +1,12 @@
-import { Binoculars, Bomb, Flag, HatGlasses, Pickaxe } from 'lucide-react';
 import type { Rank } from '@/lib/game';
+import { CREST_PATH, ICON_VIEWBOX, RANK_PATHS } from './icon-paths';
 
-const SYMBOLS: Partial<Record<Rank, typeof Bomb>> = {
-  miner: Pickaxe,
-  scout: Binoculars,
-  spy: HatGlasses,
-  bomb: Bomb,
-  flag: Flag,
-};
-
-export const hasSymbol = (rank: Rank): boolean => rank in SYMBOLS;
-
-/** Símbolo das peças especiais. */
-export function RankSymbol({ rank, className }: { rank: Rank; className?: string }) {
-  const Icon = SYMBOLS[rank];
-  return Icon ? <Icon className={className} strokeWidth={2} aria-hidden /> : null;
+export function RankIcon({ rank, className }: { rank: Rank; className?: string }) {
+  return (
+    <svg viewBox={ICON_VIEWBOX} className={className} fill="currentColor" aria-hidden>
+      <path d={RANK_PATHS[rank]} />
+    </svg>
+  );
 }
 
 const STAR = 'M0-5 1.5-1.8 5-1.5 2.3.8 3.1 4.2 0 2.4-3.1 4.2-2.3.8-5-1.5-1.5-1.8z';
@@ -50,11 +42,11 @@ export function RankInsignia({ rank, className }: { rank: Rank; className?: stri
   );
 }
 
-/** Marca discreta no verso das peças. */
+/** Marca no verso das peças. */
 export function ArmyCrest({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" className={className} aria-hidden>
-      <path d="M12 2 21 5v7c0 5-3.7 8.5-9 10-5.3-1.5-9-5-9-10V5z" fill="currentColor" />
+    <svg viewBox={ICON_VIEWBOX} className={className} fill="currentColor" aria-hidden>
+      <path d={CREST_PATH} />
     </svg>
   );
 }

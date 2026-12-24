@@ -46,7 +46,7 @@ export function DuelOverlay({ combat, you }: { combat: Combat; you: Player }) {
     <motion.div
       data-testid="duel"
       role="status"
-      className="fixed inset-0 z-20 flex items-center justify-center bg-[#18212f]/45 p-4"
+      className="fixed inset-0 z-20 flex items-center justify-center bg-[#0a0e14]/60 p-4"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}

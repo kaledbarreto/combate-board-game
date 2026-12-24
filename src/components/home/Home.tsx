@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { PieceToken } from '@/components/board/PieceToken';
+import { ThemeToggle } from '@/components/theme/ThemeToggle';
 import { RulesBook } from '@/components/ui/RulesBook';
 import { MODES, armySize } from '@/lib/game';
 import type { ModeId, Player, Rank } from '@/lib/game';
@@ -57,6 +58,9 @@ export function Home({ onlineAvailable }: { onlineAvailable: boolean }) {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-7 px-5 py-8">
       <header>
+        <div className="mb-3 flex justify-end">
+          <ThemeToggle />
+        </div>
         <div className="mb-5 grid grid-cols-6" aria-hidden>
           {LINEUP.map((piece, index) => (
             <div key={index} className="aspect-square"><PieceToken {...piece} /></div>
@@ -120,7 +124,7 @@ export function Home({ onlineAvailable }: { onlineAvailable: boolean }) {
         {!onlineAvailable && (
           <p className="text-sm text-muted">As salas online ainda não foram configuradas neste site.</p>
         )}
-        {error && <p role="alert" className="text-red-team">{error}</p>}
+        {error && <p role="alert" className="text-red-text">{error}</p>}
       </form>
 
       <button type="button" className="btn btn-secondary" onClick={() => setShowRules(true)}>
